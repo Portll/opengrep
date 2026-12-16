@@ -789,7 +789,11 @@ assignment_expression:
  | assignment              { $1 }
  (* sgrep-ext: *)
  | "..."                    { Flag_parsing.sgrep_guard (Ellipsis $1) }
- | "<..." expression "...>" { Flag_parsing.sgrep_guard (DeepEllipsis ($1,$2,$3))}
+ | deep_ellipsis            { $1 }
+
+(* sgrep-ext: *)
+deep_ellipsis: "<..." expression "...>"
+  { Flag_parsing.sgrep_guard (DeepEllipsis ($1, $2, $3)) }
 
 
 (* javaext: was assignment_expression for rhs, but we want lambdas there*)
@@ -941,6 +945,7 @@ statement_expression:
  (* sgrep-ext: to allow '$S;' in sgrep *)
  | IDENTIFIER    { Flag_parsing.sgrep_guard (((name [Id $1])))  }
  | typed_metavar { $1 }
+ | deep_ellipsis { $1 }
 
 
 if_then_statement: IF "(" expression ")" statement   { If ($1, $3, $5, None) }
